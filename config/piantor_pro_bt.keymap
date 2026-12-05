@@ -27,7 +27,7 @@
  *   QUICK_TAP_TERM 200 -> quick-tap-ms = <200>
  *   PERMISSIVE_HOLD    -> flavor = "balanced"
  *   CHORDAL_HOLD       -> hold-trigger-key-positions + hold-trigger-on-release
- *   SPECULATIVE_HOLD   -> hold-while-undecided (Shift/Ctrl home-row mods only)
+ *   SPECULATIVE_HOLD   -> not ported (drops a held modifier, see git history)
  */
 
 #define BASE   0
@@ -110,13 +110,12 @@
     behaviors {
         /*
          * Home-row mods & G/H layer-taps. Hold triggers only on the opposite
-         * hand. Shift/Ctrl home-row mods also use QMK SPECULATIVE_HOLD
-         * (hold-while-undecided).
+         * hand.
          */
         MAKE_HRM(hml_ag, &kp, &kp, KEYS_R)
-        MAKE_HRM_EX(hml_sc, &kp, &kp, KEYS_R, hold-while-undecided;)
+        MAKE_HRM(hml_sc, &kp, &kp, KEYS_R)
         MAKE_HRM(hmr_ag, &kp, &kp, KEYS_L)
-        MAKE_HRM_EX(hmr_sc, &kp, &kp, KEYS_L, hold-while-undecided;)
+        MAKE_HRM(hmr_sc, &kp, &kp, KEYS_L)
         MAKE_HRM(hml_lt, &mo, &kp, KEYS_R)
         MAKE_HRM(hmr_lt, &mo, &kp, KEYS_L)
 
