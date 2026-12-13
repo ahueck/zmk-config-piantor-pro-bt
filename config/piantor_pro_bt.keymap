@@ -9,6 +9,7 @@
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/rgb.h>
 #include <dt-bindings/zmk/outputs.h>
+#include <behaviors/unicode.dtsi>
 
 /*
  * Port of the QMK keymap in qmk-template/keymap.c to the 42-key Piantor Pro BT.
@@ -149,6 +150,14 @@
     };
 };
 
+// Unicode extension (urob/zmk-unicode)
+#define UC_SET_WIN UC_SET_WIN_COMPOSE
+
+&uc {
+  default-mode = <UC_MODE_LINUX>;  // Default to Linux
+};
+
+
 / {
     keymap {
         compatible = "zmk,keymap";
@@ -261,18 +270,18 @@
         adjust_layer {
             display-name = "ADJUST";
             // -------------------------------------------------------------------   -------------------------------------------------------------------
-            // |    F1    |    F2    |    F3    |    F4    |    F5    |    F6    |   |    F7    |    F8    |    F9    |   F10    |   F11    |   F12    |
+            // |          | SET-WIN  | SET-LIN  |   ö/Ö    |   ü/Ü    |   ä/Ä    |   |          |          |          |          |          |          |
             // |   BT0    |   BT1    |   BT2    |   BT3    |   BT4    |  BT_CLR  |   |   RGB-   |   RGB+   |   SAT-   |   SAT+   |  EFFECT  |  TOGGLE  |
             // |   RST    |   BOOT   |  Studio  |   USB    |   BLE    | OUT_TOG  |   |   BOOT   |   RST    |   BRI+   |   BRI-   |  TOGGLE  |          |
             // ---------------------------------|          |          |          |   |          |          |          |---------------------------------
             //                                  ----------------------------------   ----------------------------------
             bindings = <
             // ╭────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬────────────────╮   ╭────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬────────────────╮
-                 &kp F1           &kp F2           &kp F3           &kp F4           &kp F5           &kp F6               &kp F7           &kp F8           &kp F9           &kp F10          &kp F11          &kp F12
+                 XXX             &uc UC_SET_WIN   &uc UC_SET_LINUX  &uc UC_DE_OE     &uc UC_DE_UE     &uc UC_DE_AE         XXX              XXX              XXX              XXX              XXX              XXX
             // ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤
                  &bt BT_SEL 0     &bt BT_SEL 1     &bt BT_SEL 2     &bt BT_SEL 3     &bt BT_SEL 4     &bt BT_CLR           XXX              XXX              XXX              XXX              XXX              XXX
             // ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤
-                 &out OUT_USB     &out OUT_BLE     &out OUT_TOG     &studio_unlock   &sys_reset       &bootloader          &bootloader      &sys_reset       &studio_unlock   XXX              XXX              XXX
+                 &out OUT_USB     &out OUT_BLE     &out OUT_TOG     &studio_unlock   &sys_reset       &bootloader          &bootloader      &sys_reset       &studio_unlock   XXX              XXX              &kp RSHIFT
             // ╰──────────────────────────────────────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼──────────────────────────────────────────────────╯
                                                                     ___              ___              ___                  ___              ___              ___
             //                                                    ╰────────────────┴────────────────┴────────────────╯   ╰────────────────┴────────────────┴────────────────╯
