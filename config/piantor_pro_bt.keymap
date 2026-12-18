@@ -87,10 +87,11 @@
 #define SPC_SYM  &tlt SYM SPACE
 #define RCTL_ADJ &tlt ADJUST RCTRL
 
-/* Combined-modifier taps (QMK CTME/CTSH/CTAL). */
-#define CTME     &mm LC(LG(LCTRL)) GRAVE
-#define CTSH     &mm LC(LS(LCTRL)) KP_MINUS
-#define CTAL     &mm LC(LA(LCTRL)) KP_PLUS
+/* Ctrl/leader thumb-tap: hold = left Ctrl, tap = leader key. (The trailing 0
+   is a dummy parameter, as the leader behavior takes none.) */
+#define CTRL_LEAD &ltl LCTRL 0
+
+/* Shifted percent tap (QMK LSFT(%)). */
 #define LSHPRCNT &mt LSHIFT PRCNT
 
 / {
@@ -185,16 +186,29 @@
             bindings = <&mo>, <&kp>;
         };
 
-        /* QMK CTME/CTSH/CTAL: combined-modifier holds, keycode taps. */
-        mm: multi_mod_tap {
+        /* Ctrl/leader thumb-tap: hold = left Ctrl, tap = leader key. The
+           leader behavior takes no parameters, so its (unused) parameter is
+           passed a dummy 0. */
+        ltl: leader_tap {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
             tapping-term-ms = <200>;
             quick-tap-ms = <200>;
-            hold-trigger-key-positions = <KEYS_R>;
-            hold-trigger-on-release;
-            bindings = <&kp>, <&kp>;
+            bindings = <&kp>, <&leader>;
+        };
+
+        /* Modifiers act as a lower bound, so holding shift capitalizes 
+           the umlauts, and shifts alone are ignored so 
+           they don't abort a sequence. */
+        leader: leader {
+            compatible = "zmk,behavior-leader-key";
+            #binding-cells = <0>;
+            ignore-keys = <LSHFT RSHFT>;
+            ae { sequence = <A E>; bindings = <&uc UC_DE_AE>; }; // ä/Ä
+            oe { sequence = <O E>; bindings = <&uc UC_DE_OE>; }; // ö/Ö
+            ue { sequence = <U E>; bindings = <&uc UC_DE_UE>; }; // ü/Ü
+            ss { sequence = <S S>; bindings = <&uc UC_DE_SS>; }; // ß
         };
 
         /* Sticky layer that arms the selection continuation (SELECT_CONT_SL):
@@ -242,7 +256,7 @@
             // |   ESC    |    Q     |    W     |    E     |    R     |    T     |   |    Y     |    U     |    I     |    O     |    P     |   CAPS   |
             // |   TAB    |  A/GUI   |  S/ALT   |  D/SFT   |  F/CTL   |  G/SYM   |   |  H/SYM   |  J/CTL   |  K/SFT   |  L/ALT   |  ;/GUI   |  '/CTL   |
             // |   LSFT   |    Z     |    X     |    C     |    V     |    B     |   |    N     |    M     |    ,     |    .     |    /     |  \/SFT   |
-            // ---------------------------------|   CTL    | BSPC/SYM | DEL/NUM  |   | ENT/FUN  | SPC/SYM  |   ADJ    |---------------------------------
+            // ---------------------------------| CTL/LEAD | BSPC/SYM | DEL/NUM  |   | ENT/FUN  | SPC/SYM  |   ADJ    |---------------------------------
             //                                  ----------------------------------   ----------------------------------
             bindings = <
             // ╭────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬────────────────╮   ╭────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬────────────────╮
@@ -252,7 +266,7 @@
             // ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤
                  &kp LSHIFT       &kp Z            &kp X            &kp C            &kp V            &kp B                &kp N            &kp M            &kp COMMA        &kp DOT          &kp FSLH         BSLH_SFT
             // ╰──────────────────────────────────────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼──────────────────────────────────────────────────╯
-                                                                    &kp LCTRL        BSPC_NAV         DEL_NUM              RET_FUN          SPC_SYM          &mo ADJUST
+                                                                    CTRL_LEAD        BSPC_NAV         DEL_NUM              RET_FUN          SPC_SYM          &mo ADJUST
             //                                                    ╰────────────────┴────────────────┴────────────────╯   ╰────────────────┴────────────────┴────────────────╯
             >;
         };
@@ -260,18 +274,18 @@
         sym_layer {
             display-name = "SYMBOL";
             // -------------------------------------------------------------------   -------------------------------------------------------------------
-            // |     !    | `/C+GUI  |    ~     |    #     |    (     |    )     |   |          |          |          |          |          |          |
-            // |     @    | -/C+SFT  |    _     |    =     |    {     |    }     |   |   BSPC   |   LCTL   |   LSFT   |   LALT   |   LGUI   |          |
-            // |   LSFT/% | +/C+ALT  |    &     |    *     |    [     |    ]     |   |   DEL    |          |          |          |          |          |
+            // |     !    |    `     |    ~     |    #     |    (     |    )     |   |   DEL    |          |          |          |          |          |
+            // |     @    |    -     |    _     |    =     |    {     |    }     |   |   BSPC   |   LCTL   |   LSFT   |   LALT   |   LGUI   |          |
+            // |   LSFT/% |    +     |    &     |    *     |    [     |    ]     |   |   SPC    |          |          |          |          |          |
             // ---------------------------------|    ^     |          |    $     |   |          |          |          |---------------------------------
             //                                  ----------------------------------   ----------------------------------
             bindings = <
             // ╭────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬────────────────╮   ╭────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬────────────────╮
-                 &kp EXCL         CTME             &kp TILDE        &kp HASH         &kp LPAR         &kp RPAR             XXX              XXX              XXX              XXX              XXX              ___
+                 &kp EXCL         &kp GRAVE        &kp TILDE        &kp HASH         &kp LPAR         &kp RPAR             &kp DEL          XXX              XXX              XXX              XXX              ___
             // ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤
-                 &kp AT           CTSH             &kp UNDER        &kp EQUAL        &kp LBRC         &kp RBRC             &kp BSPC         &kp LCTRL        &kp LSHIFT       &kp LALT         &kp LGUI         ___
+                 &kp AT           &kp MINUS        &kp UNDER        &kp EQUAL        &kp LBRC         &kp RBRC             &kp BSPC         &kp LCTRL        &kp LSHIFT       &kp LALT         &kp LGUI         ___
             // ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤
-                 LSHPRCNT         CTAL             &kp AMPS         &kp ASTRK        &kp LBKT         &kp RBKT             &kp DEL          XXX              XXX              XXX              XXX              ___
+                 LSHPRCNT         &kp PLUS         &kp AMPS         &kp ASTRK        &kp LBKT         &kp RBKT             &kp SPACE        XXX              XXX              XXX              XXX              ___
             // ╰──────────────────────────────────────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼──────────────────────────────────────────────────╯
                                                                     &kp CARET        ___              &kp DLLR             ___              ___              ___
             //                                                    ╰────────────────┴────────────────┴────────────────╯   ╰────────────────┴────────────────┴────────────────╯
@@ -279,20 +293,20 @@
         };
 
         nav_layer {
-            display-name = "NAVIGATION";
+            display-name = "NAV";
             // -------------------------------------------------------------------   -------------------------------------------------------------------
             // |          |   C+GUI  |          |          |          |          |   |    T     |   HOME   |   PGDN   |   PGUP   |   END    |          |
-            // |          |   C+SFT  |   LALT   |   LSFT   |   LCTL   |          |   |    P     |   LEFT   |   DOWN   |    UP    |  RIGHT   | SEL-W<  |
-            // |          |   C+ALT  |          |          |          |          |   | CTL+SPC  |   ->     |  SEL-Lv  |  SEL-L^  |  SEL-W>  |          |
+            // |          |   C+SFT  |   LALT   |   LSFT   |   LCTL   |          |   |    P     |   LEFT   |   DOWN   |    UP    |  RIGHT   |          |
+            // |          |   C+ALT  |          |          |          |          |   | CTL+SPC  |   ->     |  SEL-W>  |  SEL-W<  |  SEL-Lv  |  SEL-L^  |
             // ---------------------------------|          |          |          |   |          |          |          |---------------------------------
             //                                  ----------------------------------   ----------------------------------
             bindings = <
             // ╭────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬────────────────╮   ╭────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬────────────────╮
                  ___              &kp LC(LGUI)     XXX              XXX              XXX              XXX                  &kp T            &kp HOME         &kp PG_DN        &kp PG_UP        &kp END          ___
             // ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤
-                 ___              &kp LC(LSHIFT)   &kp LALT         &kp LSHIFT       &kp LCTRL        XXX                  &kp P            &kp LEFT         &kp DOWN         &kp UP           &kp RIGHT        &sel_word_bwd
+                 ___              &kp LC(LSHIFT)   &kp LALT         &kp LSHIFT       &kp LCTRL        XXX                  &kp P            &kp LEFT         &kp DOWN         &kp UP           &kp RIGHT        ___
             // ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤
-                 ___              &kp LC(LALT)     XXX              XXX              XXX              XXX                  &kp LC(SPACE)    &arrw            &sel_line_fwd    &sel_line_bwd    &sel_word_fwd    XXX
+                 ___              &kp LC(LALT)     XXX              XXX              XXX              XXX                  &kp LC(SPACE)    &arrw            &sel_word_fwd    &sel_word_bwd    &sel_line_fwd    &sel_line_bwd
             // ╰──────────────────────────────────────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼──────────────────────────────────────────────────╯
                                                                     ___              ___              ___                  ___              ___              ___
             //                                                    ╰────────────────┴────────────────┴────────────────╯   ╰────────────────┴────────────────┴────────────────╯
@@ -302,18 +316,18 @@
         num_layer {
             display-name = "NUMBER";
             // -------------------------------------------------------------------   -------------------------------------------------------------------
-            // |          |          |          |          |          |          |   |   KP*    |   KP7    |   KP8    |   KP9    |   CALC   |          |
+            // |          |          |          |          |          |   DEL    |   |   KP*    |   KP7    |   KP8    |   KP9    |   CALC   |   BSPC   |
             // |          |   LGUI   |   LALT   |   LSFT   |   LCTL   |   BSPC   |   |   KP/    |   KP4    |   KP5    |   KP6    |   KP,    |  KP_ENT  |
-            // |          |          |          |          |          |   DEL    |   |   KP-    |   KP1    |   KP2    |   KP3    |   KP.    |          |
+            // |          |          |          |          |          |   SPC    |   |   KP-    |   KP1    |   KP2    |   KP3    |   KP.    |          |
             // ---------------------------------|          |          |          |   |   KP+    |          |   KP0    |---------------------------------
             //                                  ----------------------------------   ----------------------------------
             bindings = <
             // ╭────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬────────────────╮   ╭────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬────────────────╮
-                 ___              XXX              XXX              XXX              XXX              XXX                  &kp KP_MULTIPLY  &kp KP_N7        &kp KP_N8        &kp KP_N9        &kp C_AL_CALC    &kp BSPC
+                 ___              XXX              XXX              XXX              XXX              &kp DEL              &kp KP_MULTIPLY  &kp KP_N7        &kp KP_N8        &kp KP_N9        &kp C_AL_CALC    &kp BSPC
             // ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤
                  ___              &kp LGUI         &kp LALT         &kp LSHIFT       &kp LCTRL        &kp BSPC             &kp KP_DIVIDE    &kp KP_N4        &kp KP_N5        &kp KP_N6        &kp KP_COMMA     &kp KP_ENTER
             // ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼────────────────┼────────────────┼────────────────┤
-                 ___              XXX              XXX              XXX              XXX              &kp DEL              &kp KP_MINUS     &kp KP_N1        &kp KP_N2        &kp KP_N3        &kp KP_DOT       ___
+                 ___              XXX              XXX              XXX              XXX              &kp SPACE            &kp KP_MINUS     &kp KP_N1        &kp KP_N2        &kp KP_N3        &kp KP_DOT       ___
             // ╰──────────────────────────────────────────────────┼────────────────┼────────────────┼────────────────┤   ├────────────────┼────────────────┼────────────────┼──────────────────────────────────────────────────╯
                                                                     ___              ___              ___                  &kp KP_PLUS      &kp KP_EQUAL     &kp KP_N0
             //                                                    ╰────────────────┴────────────────┴────────────────╯   ╰────────────────┴────────────────┴────────────────╯
@@ -367,7 +381,7 @@
            conditional layer SELECT_CONT activates on top of NAV while this
            is up. */
         select_cont_sl_layer {
-            display-name = "SEL ARM";
+            display-name = "SELECT";
             bindings = <
                 ___ ___ ___ ___ ___ ___   ___ ___ ___ ___ ___ ___
                 ___ ___ ___ ___ ___ ___   ___ ___ ___ ___ ___ ___
@@ -379,14 +393,14 @@
         /* Selection continuation overlay: mirrors the select-key positions
            of NAV with the continue macros; active only together with NAV. */
         select_cont_layer {
-            display-name = "SELECTION";
+            display-name = "SEL CONT";
             bindings = <
             //                           ╭───────────────────┬───────────────────┬───────────────────┬───────────────────┬───────────────────┬───────────────────╮
                ___ ___ ___ ___ ___ ___     ___                 ___                 ___                 ___                 ___                 ___
             //                           ├───────────────────┼───────────────────┼───────────────────┼───────────────────┼───────────────────┼───────────────────┤
-               ___ ___ ___ ___ ___ ___     ___                 ___                 ___                 ___                 ___                 &cont_sel_word_bwd
+               ___ ___ ___ ___ ___ ___     ___                 ___                 ___                 ___                 ___                 ___
             //                           ├───────────────────┼───────────────────┼───────────────────┼───────────────────┼───────────────────┼───────────────────┤
-               ___ ___ ___ ___ ___ ___     ___                 ___                &cont_sel_line_fwd  &cont_sel_line_bwd  &cont_sel_word_fwd   ___
+               ___ ___ ___ ___ ___ ___     ___                 ___                &cont_sel_word_fwd  &cont_sel_word_bwd  &cont_sel_line_fwd  &cont_sel_line_bwd
             //                           ├───────────────────┼───────────────────┼───────────────────┼───────────────────────────────────────────────────────────╯
                            ___ ___ ___     ___                 ___                 ___
             //                           ╰───────────────────┴───────────────────┴───────────────────╯
